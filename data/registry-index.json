@@ -53,8 +53,8 @@
     "en": "Steel stock: hollow sections, tubes, sheet, angles, channels, I-beams"
    },
    "author": {
-    "ru": "Михаил Афонишев",
-    "en": "Mikhail Afonishev"
+    "ru": "Михаил Prorck",
+    "en": "Mikhail Prorck"
    },
    "description": {
     "ru": "Шесть пакетов стандартных изделий по ГОСТ: профили гнутые замкнутые, трубы, листы, уголки, швеллеры и двутавры. Уже встроены в BreezeCAD — файлы здесь, если нужно поставить отдельно или посмотреть таблицы.",
@@ -123,8 +123,8 @@
     "en": "MCP server for AI assistants"
    },
    "author": {
-    "ru": "Михаил Афонишев",
-    "en": "Mikhail Afonishev"
+    "ru": "Михаил Prorck",
+    "en": "Mikhail Prorck"
    },
    "description": {
     "ru": "Нейросеть-ассистент строит прямо в открытом BreezeCAD: эскизы, операции, сборки, внешний вид — 65 инструментов, каждое изменение отменяется Ctrl+Z. Работает только на вашем компьютере и по ключу.",
@@ -175,8 +175,8 @@
     "en": "Module template"
    },
    "author": {
-    "ru": "Михаил Афонишев",
-    "en": "Mikhail Afonishev"
+    "ru": "Михаил Prorck",
+    "en": "Mikhail Prorck"
    },
    "description": {
     "ru": "Заготовка для своего модуля: репозиторий с договором программы (SDK), примером на C, сборкой и тестами под Windows, Linux и macOS. «Use this template» — и модуль за пять минут.",

@@ -38,7 +38,8 @@
 .testers span:not(.av){display:block;margin-top:2px;font-size:15px;color:var(--ink2)}
 .names{list-style:none;margin:32px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .names li{padding:10px 16px;border-radius:999px;background:#fff;border:1px solid var(--line)}
-.empty{margin:28px 0 0;padding:28px;border:1.5px dashed #c9d3ee;border-radius:22px;color:var(--ink2);font-size:17px;line-height:1.55;background:rgba(255,255,255,.6)}
+.supporters li{display:flex;align-items:center;gap:8px}
+.supporters img{border-radius:50%;object-fit:cover}
 .join{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
 .join a{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink)}
 .join .t{font-size:24px;font-weight:600}
@@ -101,8 +102,8 @@
 <p class="kick rv">особенные члены проекта</p>
 <h2 class="h2 rv">Без них ничего бы не было.</h2>
 <div class="persons">
-<!-- Михаил Афонишев -->
-<article class="person rv"><img class="av" src="assets/img/author-afonishev.webp" width="88" height="88" alt="" loading="lazy"><div><span class="role mono">первый мододел</span><h3>Михаил Афонишев</h3><p>Модуль MCP для нейросетей и пакет стандартных изделий. Автор трети всех репортов — с первого дня бета-теста.</p></div></article>
+<!-- Михаил Prorck -->
+<article class="person rv"><img class="av" src="assets/img/author-prorck.webp" width="88" height="88" alt="" loading="lazy"><div><span class="role mono">первый мододел</span><h3>Михаил Prorck</h3><p>Модуль MCP для нейросетей и пакет стандартных изделий. Автор трети всех репортов — с первого дня бета-теста.</p></div></article>
 <!-- Александр Коваленко -->
 <article class="person rv"><span class="av mono" aria-hidden="true">АК</span><div><span class="role mono">лучший друг автора</span><h3>Александр Коваленко</h3><p>Тот, кто дал всей затее несоизмеримый толчок.</p></div></article>
 <!-- Ульяна Рубцова -->
@@ -127,7 +128,12 @@
 <p class="kick rv">поддержавшие на бусти</p>
 <h2 class="h2 rv">Спасибо, что BreezeCAD живёт.</h2>
 <div class="rv">
-<p class="empty">Здесь появятся имена тех, кто поддержит BreezeCAD на Бусти и захочет быть указанным на сайте. Можно стать первым.</p>
+<ul class="names supporters">
+<li><img src="assets/img/supporter-zuz.webp" width="36" height="36" alt="">ZUZ <span role="img" aria-label="Топовая подписка Boosty" title="Топовая подписка Boosty">👑</span></li>
+<li>Vlad</li>
+<li>Kirill Turgenev</li>
+<li><img src="assets/img/supporter-kamaz.webp" width="36" height="36" alt="">Камаз Манипуляторов</li>
+</ul>
 </div>
 </section>
 

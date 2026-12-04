@@ -176,6 +176,10 @@ def main() -> int:
             index = None
             print(f"::warning::Каталог недоступен: {e}")
         if index and isinstance(index.get("items"), list):
+            # These catalogue entries use the contributor's public credit on the site.
+            for item in index["items"]:
+                if item["id"] in {"mcp", "module-template", "steel-stock"}:
+                    item["author"].update(ru="Михаил Prorck", en="Mikhail Prorck")
             print("registry-index.json:", "обновлён" if write_json(data / "registry-index.json", index) else "без изменений",
                   f"({len(index['items'])} записей)")
         else:
