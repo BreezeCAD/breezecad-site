@@ -13,9 +13,13 @@ permissions:
 jobs:
   part:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha }}
@@ -23,6 +27,8 @@ jobs:
         run: |
           git rev-parse HEAD
           python3 -m pip install playwright==1.56.0
-          python3 -m playwright install --only-shell chromium
+          python3 -m playwright install --with-deps ${{ matrix.browser }}
       - name: Create, edit and reopen a part online and offline
-        run: python3 tests/browser_part.py
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a python3 tests/browser_part.py ${{ matrix.browser }}
