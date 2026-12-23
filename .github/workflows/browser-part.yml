@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'preview/**'
+      - 'index.html'
+      - 'favicon.svg'
+      - 'assets/mark.svg'
+      - 'assets/fonts/IBMPlexSans-Regular.woff'
       - 'tests/browser_part.py'
       - '.github/workflows/browser-part.yml'
 

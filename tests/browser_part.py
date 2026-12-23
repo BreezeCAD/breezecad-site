@@ -11,8 +11,48 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 
+ASSETS = {
+    "/preview/", "/preview/commands.html", "/preview/preview.css", "/preview/preview.js",
+    "/preview/viewport.js", "/preview/kernel-worker.js", "/preview/runtime/breezecad-web.mjs",
+    "/preview/runtime/breezecad-web.wasm.gz", "/preview/runtime/bracket.bzc",
+    "/assets/mark.svg", "/assets/fonts/IBMPlexSans-Regular.woff", "/favicon.svg",
+}
+
+
+def watch_editor(context, origin):
+    allowed = {origin + path for path in ASSETS | {"/preview/offline.js", "/favicon.ico"}}
+    unexpected = []
+
+    def observe(request):
+        if request.method != "GET" or request.url not in allowed:
+            unexpected.append((request.method, request.url))
+
+    context.on("request", observe)
+    return unexpected
+
+
+def cached_urls(page):
+    return page.evaluate("""async () => {
+      const paths = [];
+      for (const key of await caches.keys()) {
+        const cache = await caches.open(key);
+        for (const item of await cache.keys()) paths.push(item.url);
+      }
+      return paths;
+    }""")
+
+
 class Site(SimpleHTTPRequestHandler):
+    old_copy = False
+
     def do_GET(self):
+        if self.path == "/preview/commands.html" and self.server.old_help:
+            self.old_copy = True
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(b"previous release")
+            return
         if self.path == "/preview/commands.html" and self.server.missing_help:
             self.send_error(404)
             return
@@ -20,7 +60,7 @@ class Site(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # A normal HTTP cache must not mask a missing offline asset.
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "max-age=3600" if self.old_copy else "no-store")
         super().end_headers()
 
 
@@ -91,15 +131,18 @@ def round_trip(page, path):
 def run(browser, work):
     with ThreadingHTTPServer(("127.0.0.1", 0), Site) as server:
         server.missing_help = False
+        server.old_help = True
         origin = f"http://127.0.0.1:{server.server_port}"
         threading.Thread(target=server.serve_forever, daemon=True).start()
         context = browser.new_context()
-        unexpected = []
-        context.on("request", lambda r: unexpected.append((r.method, r.url))
-                   if r.method != "GET" or not r.url.startswith(origin + "/") else None)
         page = context.new_page()
         page.goto(origin)
         page.evaluate("caches.open('other-app').then(() => true)")
+        # A previous release may still be fresh in the ordinary HTTP cache.
+        read_help = "fetch('/preview/commands.html').then(r => r.text())"
+        assert page.evaluate(read_help) == "previous release"
+        server.old_help = False
+        unexpected = watch_editor(context, origin)
         page.get_by_role("link", name="Попробовать в браузере").click()
         ready(page)
         round_trip(page, work / "Онлайн.bzc")
@@ -121,35 +164,49 @@ def run(browser, work):
     round_trip(page, work / "Офлайн.bzc")
     assert not unexpected, unexpected
     assert page.evaluate("caches.has('other-app')")
-    cached = page.evaluate("""async () => {
-      const paths = [];
-      for (const key of await caches.keys()) {
-        const cache = await caches.open(key);
-        for (const item of await cache.keys()) paths.push(item.url);
-      }
-      return paths;
-    }""")
-    models = [url for url in cached if url.endswith((".bzc", ".bza", ".bzp"))]
-    assert models == [origin + "/preview/runtime/bracket.bzc"], cached
-    assert origin + "/preview/runtime/breezecad-web.wasm.gz" in cached
-    assert all(url.startswith(origin + "/") and "?" not in url for url in cached)
+    cached = cached_urls(page)
+    assert sorted(cached) == sorted(origin + path for path in ASSETS), cached
     print("PASS offline restart and static cache", cached, flush=True)
+    fresh = page.evaluate(read_help) == Path("preview/commands.html").read_text(encoding="utf-8")
+    # Keep the registration, but evict one entry. Readiness must not be inferred
+    # from an active worker alone on the next visit.
+    assert page.evaluate("""async () => {
+      for (const key of await caches.keys()) {
+        if (await (await caches.open(key)).delete('./commands.html')) return true;
+      }
+      return false;
+    }""")
+    page.close()
+    page = context.new_page()
+    page.goto(origin + "/preview/")
+    ready(page)
+    page.wait_for_function("""() => /без сети|нужна сеть/.test(document.querySelector('#status').textContent)""")
+    status = page.locator("#status").inner_text()
+    print("Fresh help:", fresh, "After eviction:", status, flush=True)
+    assert fresh, "stale help from a previous release"
+    assert "нужна сеть" in status, "offline readiness despite eviction"
+    assert not unexpected, unexpected
+    print("PASS current help and detection of a missing asset", flush=True)
     context.close()
 
 
 def failed_install(browser, work):
     with ThreadingHTTPServer(("127.0.0.1", 0), Site) as server:
         server.missing_help = True
+        server.old_help = False
         threading.Thread(target=server.serve_forever, daemon=True).start()
         context = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
         page = context.new_page()
-        page.goto(f"http://127.0.0.1:{server.server_port}/preview/")
+        origin = f"http://127.0.0.1:{server.server_port}"
+        unexpected = watch_editor(context, origin)
+        page.goto(origin + "/preview/")
         ready(page)
         expect(page.locator("#status")).to_contain_text("нужна сеть", timeout=15000)
         page.locator("#tree-toggle").tap()
         expect(page.locator("#panel")).to_be_visible()
         round_trip(page, work / "Без кеша.bzc")
-        assert not page.evaluate("caches.match('./runtime/bracket.bzc').then(r => !!r)")
+        assert not unexpected, unexpected
+        assert not cached_urls(page)
         page.locator("#close").tap()
         page.wait_for_url(f"http://127.0.0.1:{server.server_port}/")
         context.close()
