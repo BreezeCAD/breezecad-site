@@ -8,7 +8,7 @@ const loading = byId('loading');
 const compact = matchMedia('(max-width: 720px)');
 const coarse = matchMedia('(pointer: coarse)');
 const format = new Intl.NumberFormat('ru', { maximumFractionDigits: 3 });
-const defaultStatus = 'Модель обрабатывается в браузере';
+let defaultStatus = 'Модель обрабатывается в браузере';
 const pending = new Map();
 const edits = new Set(['app.new_part', 'app.open', 'doc.undo', 'doc.redo', 'sketch.create', 'sketch.add',
   'part.create_feature', 'part.edit_feature']);
@@ -304,7 +304,33 @@ async function start() {
   }) });
 }
 
-start().catch(error => {
+function offlineStatus(available) {
+  const idle = status.textContent === defaultStatus;
+  defaultStatus = available ? 'Редактор доступен без сети' : 'Для повторного открытия нужна сеть';
+  if (idle) announce();
+}
+
+async function prepareOffline() {
+  if (!('serviceWorker' in navigator)) return offlineStatus(false);
+  try {
+    const registration = await navigator.serviceWorker.register(new URL('./offline.js', import.meta.url));
+    const worker = registration.active || registration.installing || registration.waiting;
+    if (!worker) return offlineStatus(false);
+    function report() {
+      if (worker.state === 'activated' || worker.state === 'redundant') {
+        worker.removeEventListener('statechange', report);
+        offlineStatus(worker.state === 'activated');
+      }
+    }
+    worker.addEventListener('statechange', report);
+    report();
+  } catch {
+    // Denied storage or an unsupported browser must not block editing.
+    offlineStatus(false);
+  }
+}
+
+start().then(prepareOffline).catch(error => {
   loading.textContent = error.message;
   loading.hidden = false;
   announce(error.message, true);
