@@ -1,6 +1,7 @@
 """Exercise the shipped site, WebGL and WASM through a real browser."""
 import json
 import math
+import socket
 import sys
 import tempfile
 import threading
@@ -147,19 +148,29 @@ def run(browser, work):
         ready(page)
         round_trip(page, work / "Онлайн.bzc")
         assert not unexpected, unexpected
-        if page.evaluate("navigator.serviceWorker.getRegistration().then(r => !!r)"):
-            expect(page.locator("#status")).to_contain_text("Редактор доступен без сети", timeout=15000)
+        expect(page.locator("#status")).to_contain_text("Редактор доступен без сети", timeout=15000)
+        print("Before shutdown", page.evaluate("""async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          return [reg.scope, reg.active?.state, await caches.keys()];
+        }"""), cached_urls(page), flush=True)
         page.close()
         server.shutdown()
 
+    with socket.socket() as probe:
+        assert probe.connect_ex(server.server_address) != 0, "site still reachable"
     print("Server stopped. Opening /preview/ in a new offline tab", flush=True)
-    context.set_offline(True)
+    # The server is closed in every engine. Isolate WebKit's offline override
+    # from the real connection refusal, without leaving any reachable origin.
+    if browser.browser_type.name != "webkit":
+        context.set_offline(True)
     page = context.new_page()
+    page.on("requestfailed", lambda r: print("Failed", r.url, r.failure, flush=True))
     response = page.goto(origin + "/preview/")
     assert response.ok
     if browser.browser_type.name == "chromium":
         assert response.from_service_worker
     ready(page)
+    expect(page.locator("#status")).to_contain_text("Редактор доступен без сети", timeout=15000)
     assert page.evaluate("!!navigator.serviceWorker.controller")
     round_trip(page, work / "Офлайн.bzc")
     assert not unexpected, unexpected
