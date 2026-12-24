@@ -23,27 +23,32 @@ def sections(directory):
             yield tag[0], payload
 
 
-def data_summary(left, right):
-    # Build paths may move static data. Compare printable strings without
-    # logging private paths, executing a module or rewriting either input.
+def occt_prefix(left, right):
+    # Only consider one literal directory change explaining every different
+    # printable string. Do not print paths to the public log or open them.
     def strings(data):
         return Counter(re.findall(rb"[\x20-\x7e]{8,}", data))
 
-    def suffixes(items):
-        return Counter(path.group() for item in items.elements()
-                       if (path := re.search(rb"/(?:src|third_party|include|system)/[^ ]+\Z", item)))
-
     old, new = strings(left), strings(right)
     removed, added = old - new, new - old
-    paths = suffixes(removed) & suffixes(added)
-    for directory in ("core", "sources/occt", ".deps/web", "emsdk"):
-        root = bytes(Path(directory).absolute()) + b"/"
-        count = sum(root in s for s in added.elements())
-        if count:
-            print("WASM data strings mentioning runner directory", directory, count)
+    root = bytes(Path("sources/occt").absolute())
     print("WASM data printable strings removed/added", removed.total(), added.total(),
           "net bytes", sum(map(len, added.elements())) - sum(map(len, removed.elements())),
-          "matching source path suffixes", paths.total())
+          "mentioning runner OCCT sources", sum(root in s for s in added.elements()), file=sys.stderr)
+    if not (1 <= added.total() == removed.total() <= 32):
+        return
+    first = next(iter(added))
+    before, sep, after = first.partition(root)
+    if not sep or not after.startswith(b"/"):
+        return
+    for previous in removed:
+        if not previous.startswith(before) or not previous.endswith(after):
+            continue
+        prefix = previous[len(before):-len(after)]
+        if not re.fullmatch(rb"/[A-Za-z0-9_./+-]{1,180}", prefix):
+            continue
+        if Counter(s.replace(root, prefix) for s in added.elements()) == removed:
+            return prefix.decode("ascii")
 
 
 def compare(site, candidate):
@@ -62,9 +67,14 @@ def compare(site, candidate):
         first, second = before[tag], after[tag]
         print("WASM section", name, len(first), len(second), "same" if first == second else "different")
         if tag == 11 and first != second:
-            data_summary(first, second)
+            if occt_prefix(first, second):
+                print("WASM data has one consistent OCCT prefix substitution")
     print("WASM section payloads", "identical" if baseline == rebuilt else "different")
 
 
 if __name__ == "__main__":
-    compare(*sys.argv[1:])
+    if sys.argv[1] == "--occt-prefix":
+        old, new = (dict(sections(d))[11] for d in sys.argv[2:])
+        print(occt_prefix(old, new) or "")
+    else:
+        compare(*sys.argv[1:])

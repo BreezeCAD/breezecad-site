@@ -90,6 +90,21 @@ jobs:
         with:
           path: .deps/web
           key: ${{ steps.deps.outputs.cache-primary-key }}
+      # Independent source directories for the historical path experiment.
+      - uses: actions/checkout@v6
+        if: matrix.source == 'historical'
+        with:
+          repository: Open-Cascade-SAS/OCCT
+          ref: ${{ env.OCCT_SHA }}
+          path: mapped/occt
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        if: matrix.source == 'historical'
+        with:
+          repository: freetype/freetype
+          ref: ${{ env.FT_SHA }}
+          path: mapped/freetype
+          persist-credentials: false
       - name: Check reproducibility and compare the checked-in site runtime
         run: |
           source emsdk/emsdk_env.sh
