@@ -316,14 +316,27 @@ async function prepareOffline() {
     const registration = await navigator.serviceWorker.register(new URL('./offline.js', import.meta.url));
     const worker = registration.active || registration.installing || registration.waiting;
     if (!worker) return offlineStatus(false);
-    function report() {
-      if (worker.state === 'activated' || worker.state === 'redundant') {
-        worker.removeEventListener('statechange', report);
-        offlineStatus(worker.state === 'activated');
-      }
+    if (worker.state !== 'activated') {
+      await new Promise(resolve => {
+        function checkState() {
+          if (worker.state !== 'activated' && worker.state !== 'redundant') return;
+          worker.removeEventListener('statechange', checkState);
+          resolve();
+        }
+        worker.addEventListener('statechange', checkState);
+        checkState();
+      });
     }
-    worker.addEventListener('statechange', report);
-    report();
+    if (worker.state !== 'activated') return offlineStatus(false);
+    const { port1, port2 } = new MessageChannel();
+    const timeout = setTimeout(() => finish(false), 5000);
+    function finish(ready) {
+      clearTimeout(timeout);
+      port1.close();
+      offlineStatus(ready);
+    }
+    port1.onmessage = event => finish(event.data === true);
+    worker.postMessage('offline-ready', [port2]);
   } catch {
     // Denied storage or an unsupported browser must not block editing.
     offlineStatus(false);
