@@ -1,0 +1,103 @@
+name: Browser kernel from source
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/web-kernel.yml'
+      - 'tests/web_kernel/**'
+
+permissions:
+  contents: read
+
+env:
+  CORE_SHA: fa6b0d76ca65654587d4a7d53489c9bb4b14ca5b
+  SITE_RUNTIME: 376ee6fd3dc55d6e21852003652e47ab633117ae
+  SDK_SHA: c0bb220cb6e6f4e0fabb6f6db9efd53390ef5e56
+  OCCT_SHA: b8f597c677811d1f9f4d8a97f5ae2825c0353a42
+  FT_SHA: 42608f77f20749dd6ddc9e0536788eaad70ea4b5
+
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 215
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: BreezeCAD/breezecad
+          ref: ${{ env.CORE_SHA }}
+          path: core
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: BreezeCAD/breezecad
+          ref: 54f4a9c2957f3ed95a1b9068e40adb3ddc09952e
+          path: historical
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: emscripten-core/emsdk
+          ref: ${{ env.SDK_SHA }}
+          path: emsdk
+          persist-credentials: false
+      - name: Activate the SDK specified by the site
+        run: |
+          test "$(git rev-parse HEAD:preview/runtime)" = "$SITE_RUNTIME"
+          test "$(git -C core rev-parse HEAD)" = "$CORE_SHA"
+          test "$(git -C emsdk rev-parse HEAD)" = "$SDK_SHA"
+          ./emsdk/emsdk install 4.0.23
+          ./emsdk/emsdk activate 4.0.23
+          source emsdk/emsdk_env.sh
+          emcc --version
+      - uses: actions/cache/restore@v4
+        id: deps
+        with:
+          path: .deps/web
+          key: web-ubuntu24-${{ env.SDK_SHA }}-${{ env.OCCT_SHA }}-${{ env.FT_SHA }}-${{ hashFiles('core/scripts/deps/build-occt.sh') }}
+      - uses: actions/checkout@v6
+        if: steps.deps.outputs.cache-hit != 'true'
+        with:
+          repository: Open-Cascade-SAS/OCCT
+          ref: ${{ env.OCCT_SHA }}
+          path: sources/occt
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        if: steps.deps.outputs.cache-hit != 'true'
+        with:
+          repository: freetype/freetype
+          ref: ${{ env.FT_SHA }}
+          path: sources/freetype
+          persist-credentials: false
+      - name: Build static FreeType and OCCT with BreezeCAD's web recipe
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: |
+          source emsdk/emsdk_env.sh
+          test "$(git -C sources/occt rev-parse HEAD)" = "$OCCT_SHA"
+          test "$(git -C sources/freetype rev-parse HEAD)" = "$FT_SHA"
+          mkdir -p .deps/web/bin
+          SRC="$PWD/sources" bash core/scripts/deps/build-occt.sh web .deps/web > "$RUNNER_TEMP/occt.log" 2>&1 || {
+            tail -80 "$RUNNER_TEMP/occt.log"
+            exit 1
+          }
+          tail -4 "$RUNNER_TEMP/occt.log"
+          printf 'OCCT %s\nFreeType %s\n' "$OCCT_SHA" "$FT_SHA" > .deps/web/inputs.txt
+      - uses: actions/cache/save@v4
+        if: steps.deps.outputs.cache-hit != 'true'
+        with:
+          path: .deps/web
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+      - name: Check reproducibility and compare the checked-in site runtime
+        run: |
+          source emsdk/emsdk_env.sh
+          bash tests/web_kernel/provenance.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-kernel-${{ github.event.pull_request.head.sha }}
+          path: |
+            ${{ runner.temp }}/runtime/next/
+            ${{ runner.temp }}/provenance.txt
+          if-no-files-found: error
+          retention-days: 3
