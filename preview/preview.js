@@ -8,7 +8,7 @@ const loading = byId('loading');
 const compact = matchMedia('(max-width: 720px)');
 const coarse = matchMedia('(pointer: coarse)');
 const format = new Intl.NumberFormat('ru', { maximumFractionDigits: 3 });
-const defaultStatus = 'Модель обрабатывается в браузере';
+let defaultStatus = 'Модель обрабатывается в браузере';
 const pending = new Map();
 const edits = new Set(['app.new_part', 'app.open', 'doc.undo', 'doc.redo', 'sketch.create', 'sketch.add',
   'part.create_feature', 'part.edit_feature']);
@@ -304,7 +304,46 @@ async function start() {
   }) });
 }
 
-start().catch(error => {
+function offlineStatus(available) {
+  const idle = status.textContent === defaultStatus;
+  defaultStatus = available ? 'Редактор доступен без сети' : 'Для повторного открытия нужна сеть';
+  if (idle) announce();
+}
+
+async function prepareOffline() {
+  if (!('serviceWorker' in navigator)) return offlineStatus(false);
+  try {
+    const registration = await navigator.serviceWorker.register(new URL('./offline.js', import.meta.url));
+    const worker = registration.active || registration.installing || registration.waiting;
+    if (!worker) return offlineStatus(false);
+    if (worker.state !== 'activated') {
+      await new Promise(resolve => {
+        function checkState() {
+          if (worker.state !== 'activated' && worker.state !== 'redundant') return;
+          worker.removeEventListener('statechange', checkState);
+          resolve();
+        }
+        worker.addEventListener('statechange', checkState);
+        checkState();
+      });
+    }
+    if (worker.state !== 'activated') return offlineStatus(false);
+    const { port1, port2 } = new MessageChannel();
+    const timeout = setTimeout(() => finish(false), 5000);
+    function finish(ready) {
+      clearTimeout(timeout);
+      port1.close();
+      offlineStatus(ready);
+    }
+    port1.onmessage = event => finish(event.data === true);
+    worker.postMessage('offline-ready', [port2]);
+  } catch {
+    // Denied storage or an unsupported browser must not block editing.
+    offlineStatus(false);
+  }
+}
+
+start().then(prepareOffline).catch(error => {
   loading.textContent = error.message;
   loading.hidden = false;
   announce(error.message, true);
