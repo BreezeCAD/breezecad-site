@@ -49,12 +49,14 @@ def check_geometry(stage, expected, size, volume, area, edges):
     print("PASS geometry", stage, size, volume, area)
 
 
-def archive(path):
+def archive(path, *, web=False):
     with ZipFile(path) as z:
         assert z.testzip() is None
         manifest = json.loads(z.read("manifest.json"))
         assert (manifest["format"], manifest["documentType"], manifest["formatVersion"]) == ("bzc", "part", 1)
         assert manifest["internalUnits"] == {"length": "mm", "angle": "rad"}
+        if web:
+            assert manifest["generator"] == "BreezeCAD Web", manifest
         print("ZIP", path.name, manifest["generator"], manifest.get("kernel"))
         return json.loads(z.read("document.json"))
 
@@ -177,7 +179,10 @@ def serve(root):
 def browser_geometry(page, stage, expected):
     tree = page.evaluate("BreezeCAD.execute({command: 'part.tree'})")
     assert not tree["warnings"] and len(tree["nodes"]) == 4, tree
-    assert all(not node["message"] for node in tree["nodes"]), tree
+    # The pinned C++ interface sends doc::FeatureState::Ok as 1.
+    assert all(node["state"] == 1 and not node["message"] for node in tree["nodes"]), tree
+    assert tree["nodes"][1]["distance"] == expected[0], tree
+    assert tree["nodes"][3]["distance"] == "stepH / 2", tree
     p = page.evaluate("BreezeCAD.execute({command: 'part.properties'})")
     edges = page.evaluate("BreezeCAD.execute({command: 'part.edges'})")
     check_geometry(stage, expected, p["size"], p["volume"], p["area"], edges)
@@ -192,14 +197,20 @@ def download(page, path):
 
 def transfer(work, root, original, source, label):
     same = work / (label + "-unchanged.bzc")
+    undone = work / (label + "-undo.bzc")
     edited = work / (label + "-edited.bzc")
     with serve(root) as origin, sync_playwright() as pw:
         browser = pw.chromium.launch()
         context = browser.new_context()
         page = context.new_page()
         page.goto(origin)
+        link = page.get_by_role("link", name="Попробовать в браузере")
+        link.scroll_into_view_if_needed()
+        # The landing page starts lazy image requests after the load event.
+        # Drain these before observing the entire navigation into the editor.
+        page.wait_for_load_state("networkidle")
         unexpected = watch_editor(context, origin)
-        page.get_by_role("link", name="Попробовать в браузере").click()
+        link.click()
         ready(page)
         with page.expect_file_chooser() as picker:
             page.locator("#open").click()
@@ -207,7 +218,7 @@ def transfer(work, root, original, source, label):
         expect(page.locator("#document-name")).to_have_text(original.stem)
         browser_geometry(page, label + " open", ORIGINAL)
         download(page, same)
-        check_model(archive(same), source, ORIGINAL)
+        check_model(archive(same, web=True), source, ORIGINAL)
         page.locator("#tree button").first.click()
         field = page.locator("#extrude-form [name=distance]")
         expect(field).to_have_value(ORIGINAL[0])
@@ -217,10 +228,12 @@ def transfer(work, root, original, source, label):
         browser_geometry(page, label + " edit", EDITED)
         page.locator("#undo").click()
         browser_geometry(page, label + " undo", ORIGINAL)
+        download(page, undone)
+        check_model(archive(undone, web=True), source, ORIGINAL)
         page.locator("#redo").click()
         browser_geometry(page, label + " redo", EDITED)
         download(page, edited)
-        check_model(archive(edited), source, EDITED)
+        check_model(archive(edited, web=True), source, EDITED)
         browser.close()
         assert not unexpected, unexpected
     reopen_desktop(same, source, ORIGINAL)

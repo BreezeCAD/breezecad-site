@@ -52,5 +52,6 @@ for name in "${files[@]}"; do
     echo "$candidate $name differs from site"
   fi
 done
+python3 tests/web_kernel/sections.py preview/runtime "$runtime/$candidate"
 git diff --exit-code -- preview/runtime
 git -C core diff --exit-code
