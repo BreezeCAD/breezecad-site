@@ -25,6 +25,7 @@
 .author h2{margin:16px 0 0;font-size:44px;letter-spacing:-.03em}
 .author p{margin:16px 0 0;font-size:18px;line-height:1.6;color:var(--ink2);max-width:620px}
 .persons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+@media (min-width:981px){#ai-assistants .persons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .person{background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:18px}
 .person .av{width:88px;height:88px}
 .role{font-size:13px;color:var(--gold)}
@@ -81,7 +82,7 @@
 <section class="wrap hero">
 <p class="kick in">люди проекта</p>
 <h1 class="h1 in d1">BreezeCAD делают<br>не в одиночку.</h1>
-<p class="lead in d2">Программу пишет один человек, но живой её делают многие: те, кто тестирует, ищет ошибки, придумывает и поддерживает.</p>
+<p class="lead in d2">Михаил ведёт разработку BreezeCAD. Участники сообщества тестируют новые функции, находят ошибки, предлагают идеи и поддерживают проект.</p>
 </section>
 
 <section class="wrap sec" style="padding-top:72px">
@@ -108,6 +109,14 @@
 <article class="person rv"><span class="av mono" aria-hidden="true">АК</span><div><span class="role mono">лучший друг автора</span><h3>Александр Коваленко</h3><p>Тот, кто дал всей затее несоизмеримый толчок.</p></div></article>
 <!-- Ульяна Рубцова -->
 <article class="person rv"><span class="av mono" aria-hidden="true">УР</span><div><span class="role mono">опора проекта</span><h3>Ульяна Рубцова</h3><p>Колоссальная моральная поддержка и участие в бета-тестировании.</p></div></article>
+</div>
+</section>
+
+<section class="wrap sec" id="ai-assistants">
+<h2 class="h2 rv">ИИ-помощники в разработке</h2>
+<div class="persons">
+<article class="person rv"><span class="av mono" aria-hidden="true">ГП</span><div><span class="role mono">ChatGPT / OpenAI</span><h3>Гипи</h3><p>Помогает Михаилу писать и проверять код, исправлять ошибки, тестировать BreezeCAD, готовить выпуски и развивать BreezeSkill.</p></div></article>
+<article class="person rv"><span class="av mono" aria-hidden="true">C</span><div><span class="role mono">Anthropic</span><h3>Claude</h3><p>Внёс значительный вклад на старте BreezeCAD. Помогал Михаилу продумывать архитектуру, реализовывать функции и проверять код.</p></div></article>
 </div>
 </section>
 
