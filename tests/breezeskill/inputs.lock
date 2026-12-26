@@ -1,0 +1,5 @@
+core BreezeCAD/breezecad 54f4a9c2957f3ed95a1b9068e40adb3ddc09952e
+occt Open-Cascade-SAS/OCCT b8f597c677811d1f9f4d8a97f5ae2825c0353a42
+freetype freetype/freetype 42608f77f20749dd6ddc9e0536788eaad70ea4b5
+emsdk emscripten-core/emsdk c0bb220cb6e6f4e0fabb6f6db9efd53390ef5e56
+emscripten emscripten-core/emscripten 7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed

@@ -1,0 +1,26 @@
+diff --git a/en/index.html b/en/index.html
+index 8c63559..b945b7d 100644
+--- a/en/index.html
++++ b/en/index.html
+@@ -175,6 +175,8 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
+ <a class="btn btn-blue" href="#download">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"></path><path d="M6 11l6 6 6-6"></path><path d="M4 20h16"></path></svg>
+ Download BreezeCAD</a>
++<a class="btn btn-ghost" href="../preview/">Try in browser (RU)</a>
++<a class="btn btn-ghost" href="../preview/commands.html">BreezeSkill (RU)</a>
+ <a class="btn btn-ghost" href="#interface">See it in action</a>
+ </div>
+ <p class="mono in d3" style="margin: 16px 0 0; font-size: 13px; color: #5b6170"><span data-bz="version">0.2.6.1-Beta</span> · Windows · macOS · Linux · Android</p>
+diff --git a/index.html b/index.html
+index 487cd64..469758d 100644
+--- a/index.html
++++ b/index.html
+@@ -175,6 +175,8 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
+ <a class="btn btn-blue" href="#download">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"></path><path d="M6 11l6 6 6-6"></path><path d="M4 20h16"></path></svg>
+ Скачать BreezeCAD</a>
++<a class="btn btn-ghost" href="preview/">Попробовать в браузере</a>
++<a class="btn btn-ghost" href="preview/commands.html">BreezeSkill</a>
+ <a class="btn btn-ghost" href="#interface">Посмотреть в деле</a>
+ </div>
+ <p class="mono in d3" style="margin: 16px 0 0; font-size: 13px; color: #5b6170"><span data-bz="version">0.2.6.1-Beta</span> · Windows · macOS · Linux · Android</p>

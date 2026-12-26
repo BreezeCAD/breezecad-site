@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'none'; style-src 'self' 'sha256-KOhzvq35hfLqtBvsTDC7/8uUZkZUDz0qCzg9scB5DEY='; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BreezeSkill · Команды для ИИ в BreezeCAD</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="preview.css">
+<style>
+body {display:block;height:auto;line-height:1.55}
+nav,main {width:min(1080px,91%);margin:auto}
+nav,.links,.brand {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav {padding:22px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+a {color:var(--accent);text-underline-offset:4px}
+.brand {font-size:21px;text-decoration:none;color:var(--ink);gap:8px}
+.hero,.steps {display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+.hero {padding:56px 0 48px}
+section,article {min-width:0}
+h1,h2,h3 {letter-spacing:-.035em;line-height:1.12;margin:0}
+h1 {font-size:clamp(44px,6vw,76px);margin:9px 0 18px}
+h2 {font-size:clamp(30px,4vw,42px)}
+h3 {font-size:23px;margin-top:20px}
+p,li {color:var(--muted);margin:10px 0}
+ol {padding-left:1.35em}
+li::marker,.label {color:var(--accent);font-weight:bold}
+.label {font:14px monospace;letter-spacing:.04em}
+.links {margin-top:24px}
+.links a {padding:12px 18px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:bold}
+.links .primary {background:var(--accent);color:white}
+figure {margin:0;background:linear-gradient(145deg,#f5f9ff,#e5effc);border-radius:20px}
+svg {display:block;width:100%;height:auto}
+figcaption {text-align:center;font-size:14px;padding:0 8px 20px}
+.steps {align-items:start;gap:4%;padding-bottom:28px}
+pre {font:15px/1.55 monospace;padding:18px;border-radius:12px;background:#142840;color:#eef6ff;white-space:pre-wrap;overflow-wrap:anywhere}
+details {border-top:1px solid var(--line);padding:18px 0}
+summary {cursor:pointer;font-weight:bold;font-size:19px}
+footer {display:block;height:auto;padding:24px 0;background:none;white-space:normal}
+@media(max-width:800px){.hero,.steps {grid-template-columns:100%;gap:18px}.hero {padding:28px 0}.links {gap:8px}.links a{padding:11px 12px}figure {max-width:460px}.steps {gap:0}nav{padding:14px 0}}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="../"><img width="26" height="30" src="../assets/mark.svg" alt=""><strong>BreezeCAD</strong></a><a href="./">Веб-редактор →</a></nav>
+<main>
+<div class="hero">
+<section>
+<span class="label">ВЕБ-ПРЕВЬЮ · 1.3.0 RC2 preflight2 · API v1</span>
+<h1>BreezeSkill</h1>
+<p>Попросите ИИ подготовить команду для детали. Проверьте размеры и подтвердите построение в браузере. Файл остаётся на устройстве.</p>
+<div class="links"><a class="primary" href="./">Открыть редактор</a><a download="SKILL.md" href="breeze-cad/SKILL.md">Скачать SKILL.md ↓</a></div>
+</section>
+<figure>
+<svg viewBox="0 0 470 288" role="img" aria-label="Пластина шириной 80 и высотой 50 мм, в центре отверстие диаметром 20 мм">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" fill="none" stroke="#cedef0"/></pattern></defs>
+<rect x="10" y="10" width="450" height="268" rx="16" fill="url(#grid)"/>
+<g stroke="#1857b3" fill="none">
+<path fill-rule="evenodd" fill="#c4ddff" stroke-width="2" d="M75 40h320v200H75z M195 140a40 40 0 1 0 80 0a40 40 0 1 0-80 0"/>
+<path stroke-dasharray="15 4 3 4" d="M235 30v220M65 140h340"/>
+<path d="M75 248v26m320-26v26M75 265h140m40 0h140M66 40H38m28 200H38M48 40v82m0 36v82M263 112l42-42h53"/>
+<path fill="#1857b3" d="M75 265l10-2v4zM395 265l-10-2v4zM48 40l2 10h-4zM48 240l2-10h-4zM263 112l6-10 4 4z"/>
+</g>
+<g font-size="18" fill="#124693" text-anchor="middle"><text x="235" y="271">80</text><text x="48" y="146">50</text><text x="332" y="64">Ø20</text></g>
+</svg>
+<figcaption>Пример · Пластина толщиной 8 мм · Сквозное отверстие</figcaption>
+</figure>
+</div>
+<h2>Как начать</h2>
+<div class="steps">
+<article>
+<h3>Вручную</h3>
+<ol><li>Откройте редактор. Для просмотра своей детали нажмите «Открыть» и выберите копию .bzc.</li>
+<li>Нажмите «Команды для ИИ». Выполните <code>inspect</code>. В ответе найдите <code>revision</code> — текущую версию документа.</li>
+<li>Сохраните текущую работу. Нажмите «Подставить пример пластины» и «Выполнить». Подтверждение заменит открытую деталь новой.</li>
+<li>Закройте диалог. Нажмите «Скачать .bzc» и откройте копию. Проверьте объём через «Измерить» — около 29 486,726 мм³.</li></ol>
+</article>
+<article>
+<h3>С агентом</h3>
+<ol><li>Скачайте файл. Поместите его в <code>breeze-cad/SKILL.md</code> каталога навыков клиента с поддержкой Agent Skills и включите навык.</li>
+<li>Попросите «Подготовь пластину 80 × 50 × 8 мм с центральным отверстием Ø20». Вставляйте JSON по одному в диалог. Вместо многоточия укажите свежую <code>revision</code>.</li></ol>
+<pre>{"version":1,"command":"inspect"}</pre>
+<pre>{"version":1,
+ "command":"createPlate",
+ "revision":"…",
+ "width":80,"height":50,
+ "depth":8,"diameter":20}</pre>
+</article>
+</div>
+<details open><summary>Контракт и подтверждение</summary>
+<p>Для доверенной интеграции редактора доступен <code>await window.BreezeCAD.skill.run(request)</code>. Сам файл навыка не даёт доступ к вкладке. Ответ содержит <code>ok</code>, при успехе — <code>revision</code>, <code>ids</code>, <code>editable</code> и <code>properties</code>. При ошибке прочитайте <code>error.code</code> и <code>error.message</code>. После STALE повторите inspect. После CANCELLED остановитесь. При KERNEL проверьте дерево до любых новых действий.</p>
+<p>Ещё две команды — <code>createBlock</code> с теми же размерами без diameter и <code>setDepth</code> с полем mm для простой последней экструзии. Каждая запись требует revision и ручного подтверждения. Неизвестные поля отклоняются. Отмена действует по одной операции. Предыдущую деталь открывайте из сохранённого файла.</p></details>
+<details><summary>Офлайн, приватность и ограничения</summary>
+<p>Дождитесь сообщения «Редактор доступен без сети» и сохраните адрес редактора. Откройте его повторно в этом же браузере. Регистрация не нужна. Сторонний ИИ может передавать запросы своему провайдеру. Не отправляйте ему файлы, имена, параметры или ответы с закрытыми данными.</p>
+<p>Это ограниченное превью. Встроенной нейросети нет. WebMCP экспериментален и в эту версию не включён. Команды не создают сборки и чертежи. Используйте доверенные копии BZC. Без правок скачивается исходный архив. После правки ядро пересчитывает привязки и создаёт новый BZC. Только детали BZC v1 до 512 операций. Файл и суммарная распаковка до 8 МиБ, без вложений и текстур. Кнопка «Стоп» прерывает текущую операцию. Предыдущие шаги сохраняются в памяти вкладки. Скачивайте копии до тяжёлых правок. С Desktop 0.2.6.2 проверены пластина и тестовый кронштейн. При увеличении основания кронштейна до 18 мм теряются рёбра фаски. Для восстановления отмените правку. Используйте только доверенные детали, без вложенных проектов.</p></details>
+<p>Ядро использует Open CASCADE Technology 8.0.1 (© OPEN CASCADE SAS и авторы, <a href="licenses/LGPL-2.1.txt">LGPL 2.1</a> с <a href="licenses/OCCT-LGPL-EXCEPTION.txt">исключением OCCT</a>) и FreeType. Исходники и инструкция по перелинковке входят в артефакт проверки CI. Portions of this software are copyright © 2024 The FreeType Project (www.freetype.org). All rights reserved.</p><p><a href="licenses/NOTICE.txt">Код и лицензии</a> · <a href="licenses/SBOM.cdx.json">SBOM</a></p><footer><a href="./">Перейти в редактор →</a></footer>
+</main></body></html>
