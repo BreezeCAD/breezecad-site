@@ -1,8 +1,52 @@
 {
- "generated": "2026-11-24T08:32:18Z",
+ "generated": "2026-12-26T23:37:23Z",
  "repo": "BreezeCAD/breezecad",
- "latest": "v0.2.6.1-beta",
+ "latest": "v0.2.6.2-beta",
  "releases": [
+  {
+   "tag": "v0.2.6.2-beta",
+   "label": "0.2.6.2-Beta",
+   "date": "2026-12-26",
+   "url": "https://github.com/BreezeCAD/breezecad/releases/tag/v0.2.6.2-beta",
+   "variants": {
+    "windows": {
+     "offline": {
+      "name": "BreezeCAD-Setup-offline.exe",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-Setup-offline.exe",
+      "size": 43493001
+     },
+     "portable": {
+      "name": "BreezeCAD-windows.zip",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-windows.zip",
+      "size": 35872909
+     }
+    },
+    "linux": {
+     "offline": {
+      "name": "BreezeCAD-Setup-linux-offline",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-Setup-linux-offline",
+      "size": 37480710
+     },
+     "targz": {
+      "name": "BreezeCAD-linux.tar.gz",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-linux.tar.gz",
+      "size": 33279840
+     }
+    },
+    "android": {
+     "arm64": {
+      "name": "BreezeCAD-android-arm64-v8a.apk",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-android-arm64-v8a.apk",
+      "size": 28102097
+     },
+     "x86_64": {
+      "name": "BreezeCAD-android-x86_64.apk",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-android-x86_64.apk",
+      "size": 29289838
+     }
+    }
+   }
+  },
   {
    "tag": "v0.2.6.1-beta",
    "label": "0.2.6.1-Beta",

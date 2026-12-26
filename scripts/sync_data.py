@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Обновляет данные сайта: выпуски BreezeCAD и каталог модулей.
 
-  data/releases.json        — публичные выпуски BreezeCAD/breezecad (без пре-релизов)
+  data/releases.json        — публичные выпуски BreezeCAD/breezecad (включая v0.2.6.2-beta)
                               и варианты скачивания каждого из них;
   data/registry-index.json  — index.json из BreezeCAD/registry;
   index.html, en/index.html — версия и размеры, вписанные прямо в страницу
@@ -42,6 +42,8 @@ VARIANTS = [
     ("linux", "offline", "BreezeCAD-Setup-linux-offline"),
     ("linux", "online", "BreezeCAD-Setup-linux"),
     ("linux", "targz", "BreezeCAD-linux.tar.gz"),
+    ("android", "arm64", "BreezeCAD-android-arm64-v8a.apk"),
+    ("android", "x86_64", "BreezeCAD-android-x86_64.apk"),
     ("android", "apk", "BreezeCAD-android.apk"),
 ]
 # Чем меряется «вес» программы в блоке «Воплощение невесомости»: архив без установщика.
@@ -84,7 +86,7 @@ def fetch_releases() -> dict:
         page += 1
     out = []
     for r in rels:
-        if r.get("draft") or r.get("prerelease") or not re.match(r"v\d", r["tag_name"]):
+        if r.get("draft") or (r.get("prerelease") and r["tag_name"] != "v0.2.6.2-beta") or not re.match(r"v\d", r["tag_name"]):
             continue
         assets = {a["name"]: a for a in r.get("assets", [])}
         variants = {}
@@ -132,6 +134,8 @@ def patch_pages(releases: dict) -> list[str]:
     values = {"version": latest["label"]}
     for system, variant in WEIGHT.items():
         v = latest["variants"].get(system, {}).get(variant)
+        if system == "android":
+            v = latest["variants"].get(system, {}).get("arm64", v)
         if v:
             values[f"size-{system}"] = str(mb(v["size"]))
     changed = []

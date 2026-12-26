@@ -1,6 +1,6 @@
 /* Блок «Скачать»: система → вариант, актуальная версия и предыдущие выпуски.
    Данные — data/releases.json (его обновляет Action sync-data), только с этого же сайта.
-   Без JS остаются статичные карточки со ссылками releases/latest/download/…  */
+   Без JS остаются статичные карточки со ссылками на конкретные выпуски.  */
 (function () {
   var box = document.getElementById('dl');
   if (!box || !window.fetch) return;
@@ -12,7 +12,7 @@
     whatsnew: 'What’s new ↗', close: 'Close', current: 'current', none: 'Nothing for this system in this release.',
     os: {
       windows: ['Windows', '10/11, 64-bit'], macos: ['macOS', '15+, Apple Silicon'],
-      linux: ['Linux', 'x86_64'], android: ['Android', '9+, ARM 64-bit']
+      linux: ['Linux', 'x86_64'], android: ['Android', '9+, ARM64 / x86_64']
     },
     v: {
       'windows.offline': ['Offline installer', 'Everything in one file — installs without internet. File associations and previews in Explorer.'],
@@ -23,6 +23,8 @@
       'linux.offline': ['Offline installer', 'One file, installs without internet. Make it executable and run.'],
       'linux.online': ['Online installer', 'A tiny file that downloads only what you need.'],
       'linux.targz': ['Archive (.tar.gz)', 'Unpack and run, no installation.'],
+      'android.arm64': ['APK · ARM64', 'For ARM64 phones and tablets.'],
+      'android.x86_64': ['APK · x86_64', 'For x86_64 devices and emulators.'],
       'android.apk': ['APK', 'Install the file; updates install over the old version.']
     }
   } : {
@@ -30,7 +32,7 @@
     whatsnew: 'Что нового ↗', close: 'Закрыть', current: 'текущая', none: 'Для этой системы в выпуске ничего нет.',
     os: {
       windows: ['Windows', '10/11, 64-бит'], macos: ['macOS', '15+, Apple Silicon'],
-      linux: ['Linux', 'x86_64'], android: ['Android', '9+, ARM 64-бит']
+      linux: ['Linux', 'x86_64'], android: ['Android', '9+, ARM64 / x86_64']
     },
     v: {
       'windows.offline': ['Офлайн-установщик', 'Всё в одном файле — ставится без интернета. Ассоциации файлов и превью в Проводнике.'],
@@ -41,6 +43,8 @@
       'linux.offline': ['Офлайн-установщик', 'Один файл, ставится без интернета. Сделайте исполняемым и запустите.'],
       'linux.online': ['Онлайн-установщик', 'Маленький файл: докачивает только нужное.'],
       'linux.targz': ['Архив tar.gz', 'Распакуйте и запускайте, без установки.'],
+      'android.arm64': ['APK · ARM64', 'Для телефонов и планшетов ARM64.'],
+      'android.x86_64': ['APK · x86_64', 'Для устройств и эмуляторов x86_64.'],
       'android.apk': ['APK', 'Установите файл; обновления ставятся поверх старой версии.']
     }
   };
@@ -74,7 +78,12 @@
     var rels = data.releases || [];
     if (!rels.length) return;
     var cur = rels[0];
-    var oses = ORDER.filter(function (o) { return cur.variants[o]; });
+    var downloads = Object.assign({}, cur.variants);
+    if (cur.tag === 'v0.2.6.2-beta' && !downloads.macos) {
+      var mac = rels.find(function (r) { return r.tag === 'v0.2.6.1-beta'; });
+      if (mac) downloads.macos = mac.variants.macos;
+    }
+    var oses = ORDER.filter(function (o) { return downloads[o]; });
     if (!oses.length) return;
     var pick = guessOS();
     if (oses.indexOf(pick) < 0) pick = oses[0];
@@ -92,7 +101,7 @@
       b.setAttribute('aria-controls', 'dl-panel');
       b.dataset.os = o;
       b.appendChild(el('span', 'dl-tab-n', T.os[o][0]));
-      b.appendChild(el('span', 'dl-tab-s', T.os[o][1]));
+      b.appendChild(el('span', 'dl-tab-s', o === 'macos' && mac ? mac.label + ' · Apple Silicon' : T.os[o][1]));
       b.addEventListener('click', function () { show(o, true); });
       tabs.appendChild(b);
     });
@@ -107,7 +116,7 @@
         if (on && focus) b.focus();
       });
       panel.textContent = '';
-      var vars = cur.variants[o] || {};
+      var vars = downloads[o] || {};
       var keys = Object.keys(vars);
       keys.forEach(function (k, i) {
         var f = vars[k], txt = T.v[o + '.' + k] || [k, ''];
