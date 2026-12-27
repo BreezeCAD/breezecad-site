@@ -141,6 +141,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 }
 </style>
 <link rel="stylesheet" href="../assets/roadmap.css">
+<link rel="stylesheet" href="../assets/preview-download.css">
 </head>
 <body>
 <div class="bz">
@@ -157,7 +158,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 <a href="modules.html">Modules &amp; libraries</a>
 <a href="roadmap.html">Roadmap</a>
 <a href="people.html">People</a>
-<span class="nav-soon" style="color: #8b909c; font-size: 15px; padding: 10px 2px; white-space: nowrap">Web version <span class="mono" style="font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #eceef2; color: #5b6170">soon</span></span>
+<a class="nav-soon" href="#preview-tools">Web editor <span class="preview-badge">Preview</span></a>
 <a class="nav-news" href="https://vk.ru/breezecad" target="_blank" rel="noopener">News ↗</a>
 </nav>
 <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
@@ -168,7 +169,18 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 </div>
 </header>
 
-<section id="top" class="wrap" style="padding-top: 88px; text-align: center">
+<section id="top" class="wrap preview-hero" style="text-align: center">
+<div id="preview-tools" class="preview-row" role="group" aria-label="Experimental BreezeCAD tools">
+  <div class="preview-info">
+    <div class="preview-title">BreezeSkill and web editor <span class="preview-badge">Preview</span></div>
+    <div class="preview-caption">Run locally: editor — Python 3.10+, AI agent — Node.js 24</div>
+    <div class="preview-sources"><a data-preview-link="instructions" href="https://github.com/BreezeCAD/breezecad-site/releases/tag/breezeskill-1.3.0-local.1">Instructions</a> · <a data-preview-link="sources" href="https://github.com/BreezeCAD/breezecad-site/releases/download/breezeskill-1.3.0-local.1/BreezeSkill-Sources-1.3.0-local.1.zip">Source &amp; licenses</a> · <a data-preview-link="sha256" href="https://github.com/BreezeCAD/breezecad-site/releases/download/breezeskill-1.3.0-local.1/SHA256SUMS">SHA-256</a></div>
+  </div>
+  <div class="preview-actions">
+    <a class="btn btn-blue" data-preview-link="editor" href="https://github.com/BreezeCAD/breezecad-site/releases/download/breezeskill-1.3.0-local.1/BreezeCAD-Web-Preview-1.3.0-local.1.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>Download web editor</a>
+    <a class="btn btn-ghost" data-preview-link="skill" href="https://github.com/BreezeCAD/breezecad-site/releases/download/breezeskill-1.3.0-local.1/BreezeSkill-Local-1.3.0-local.1.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>Download BreezeSkill</a>
+  </div>
+</div>
 <h1 class="hero-h in" style="margin: 0; font-size: 96px; line-height: 1; letter-spacing: -0.04em; font-weight: 700">Lightness in everything.</h1>
 <p class="lead in d1" style="margin: 24px auto 0">A free CAD for 3D printing and CNC. Computer and phone, no internet, no subscriptions.</p>
 <div class="in d2" style="display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; justify-content: center">
@@ -372,7 +384,7 @@ Download BreezeCAD</a>
 <span style="font-size: 14px; color: #4a5060">© 2026 BreezeCAD · freedom to create</span>
 </div>
 <p style="margin: 0; font-size: 14px; color: #4a5060">This site collects nothing about you: no sign-up, trackers or cookies. <a href="privacy.html">Privacy policy</a></p>
-<nav class="foot-nav" aria-label="Pages"><a href="pain.html">Engineer’s pain</a><a href="modules.html">Modules &amp; libraries</a><a href="roadmap.html">Roadmap</a><a href="people.html">People</a><a href="../" lang="ru" hreflang="ru">Русский</a><span style="color:#8b909c">Web version — soon</span></nav>
+<nav class="foot-nav" aria-label="Pages"><a href="pain.html">Engineer’s pain</a><a href="modules.html">Modules &amp; libraries</a><a href="roadmap.html">Roadmap</a><a href="people.html">People</a><a href="../" lang="ru" hreflang="ru">Русский</a><a href="#preview-tools">Web editor (Preview)</a></nav>
 </div>
 </footer>
 
