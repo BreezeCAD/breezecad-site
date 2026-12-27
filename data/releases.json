@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T23:37:23Z",
+ "generated": "2026-12-27T10:40:51Z",
  "repo": "BreezeCAD/breezecad",
  "latest": "v0.2.6.2-beta",
  "releases": [
@@ -19,6 +19,18 @@
       "name": "BreezeCAD-windows.zip",
       "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-windows.zip",
       "size": 35872909
+     }
+    },
+    "macos": {
+     "dmg": {
+      "name": "BreezeCAD-macos.dmg",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-macos.dmg",
+      "size": 25716800
+     },
+     "zip": {
+      "name": "BreezeCAD-macos.zip",
+      "url": "https://github.com/BreezeCAD/breezecad/releases/download/v0.2.6.2-beta/BreezeCAD-macos.zip",
+      "size": 25825440
      }
     },
     "linux": {
