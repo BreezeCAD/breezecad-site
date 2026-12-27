@@ -1,7 +1,7 @@
 // Bump the version with any asset change. Keep an open editor on its own
 // version until its tabs close and the browser activates the next worker.
 const prefix = 'breezecad-editor:' + self.registration.scope + ':';
-const cacheName = prefix + '13';
+const cacheName = prefix + '14';
 const assets = new Set([
   './', './commands.html', './archive.js', './breeze-cad/SKILL.md', './preview.css', './preview.js', './viewport.js',
   './kernel-worker.js', './runtime/breezecad-web.mjs', './runtime/breezecad-web.wasm.gz',
@@ -21,7 +21,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
     .filter(key => key.startsWith(prefix) && key !== cacheName)
-    .map(key => caches.delete(key)))));
+    .map(key => caches.delete(key))))
+    // The first tab must also be able to restart its kernel while offline.
+    .then(() => self.clients.claim()));
 });
 
 // An active registration can outlive individual Cache Storage entries.

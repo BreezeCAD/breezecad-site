@@ -82,6 +82,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp, ThreadingHTT
     print('PASS guide, notices, CSP, WebGL/WASM worker, edit and save online, truncated input retained prior model')
     ctx.set_offline(True)
     p.reload()
+    assert p.evaluate("!!navigator.serviceWorker.controller")
     expect(p.locator("#command")).to_be_enabled()
     load(copy)
     expect(p.locator('#document-name')).to_have_text('local-only')

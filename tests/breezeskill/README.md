@@ -2,7 +2,7 @@
 
 Isolated source fixture for BreezeCAD/breezecad#150. No Pages, deployment, server, remote agent or production links. No public distribution approval. The original browser kernel at core 54f4a9c is rebuilt with a 4096-page linear memory maximum. This does not cap total process RAM.
 
-One draft-open job only. The artifact contains a baseline preview, corresponding source kit, original baseline objects, two link maps, marker source, SBOM and digests. The modified OCCT is for testing only. Memory failure is requested by growing an already positive memory by 4096 more pages in the test worker. The service worker headers are simulated. This does not establish production CSP, mobile compatibility or clearance to distribute.
+One draft update from a4e69248 only. A failed browser check remains red. A complete build can still be retained for diagnosis. Check evidence/check-status.txt before use. The artifact contains a baseline preview, corresponding source kit, original baseline objects, two link maps, marker source, SBOM and digests. The modified OCCT is for testing only. Memory failure is requested by growing an already positive memory by 4096 more pages in the test worker. The service worker headers are simulated. This does not establish production CSP, mobile compatibility or clearance to distribute.
 
 ## Relinking from the CI kit
 

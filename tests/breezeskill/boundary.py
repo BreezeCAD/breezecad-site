@@ -48,6 +48,9 @@ with sync_playwright() as pw, ThreadingHTTPServer(('127.0.0.1',0),Fixture) as ht
     p.goto(origin+'/preview/')
     expect(p.locator('#status')).to_contain_text('доступен без сети')
     assert p.locator('#file').get_attribute('accept')=='.bzc'
+    # No reload here. First-visit recovery must work as soon as the UI promises it.
+    assert p.evaluate('!!navigator.serviceWorker.controller')
+    print('PASS first tab controlled without reload')
     p.context.set_offline(True)
     def state():
         expect(p.locator('#command')).to_be_enabled(timeout=26000)
@@ -101,5 +104,36 @@ with sync_playwright() as pw, ThreadingHTTPServer(('127.0.0.1',0),Fixture) as ht
     recovered=state()
     assert recovered['ids']==old['ids'] and recovered['properties']==old['properties']
     print('PASS interrupted plate creation restored preceding document')
+    # Save a real edit, then interrupt another operation with a newer dirty edit.
+    def edit(distance):
+        p.locator('#tree button').first.click()
+        p.locator('#extrude-form [name=distance]').fill(distance)
+        p.locator('#extrude-form .primary').click()
+        expect(p.locator('#extrude-dialog')).to_be_hidden()
+        return state()
+    edit('12 mm')
+    with p.expect_download() as dl:
+        p.locator('#save').click()
+    saved_bytes=dl.value.path().read_bytes()
+    saved=state()
+    assert '*' not in p.locator('#document-name').inner_text()
+    dirty=edit('13 mm')
+    assert dirty['properties']!=saved['properties']
+    load('wait.bzc',raw)
+    p.locator('#stop-work').click()
+    expect(p.locator('#status')).to_contain_text('Прервано',timeout=41000)
+    restored=state()
+    assert dirty['ids']==restored['ids'] and dirty['properties']==restored['properties']
+    assert dirty['revision']!=restored['revision']
+    assert '*' in p.locator('#document-name').inner_text()
+    p.locator('#undo').click()
+    clean=state()
+    assert '*' not in p.locator('#document-name').inner_text()
+    assert saved['ids']==clean['ids'] and saved['properties']==clean['properties']
+    load('checkpoint.bzc',saved_bytes)
+    expect(p.locator('#document-name')).to_have_text('checkpoint')
+    reopened=state()
+    assert saved['ids']==reopened['ids'] and saved['properties']==reopened['properties']
+    print('PASS dirty replay, undo to save point, reopen actual BZC',saved['properties']['volume'])
     browser.close()
     http.shutdown()

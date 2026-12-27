@@ -537,7 +537,7 @@ async function prepareOffline() {
     function finish(ready) {
       clearTimeout(timeout);
       port1.close();
-      offlineStatus(ready);
+      offlineStatus(ready && navigator.serviceWorker.controller === worker);
     }
     port1.onmessage = event => finish(event.data === true);
     worker.postMessage('offline-ready', [port2]);

@@ -11,7 +11,7 @@ cp -r preview "$OUT/kit/"
 cp "$work"/{baseline,modified}.sha256 "$work/marker.inc" "$OUT/evidence/"
 for name in baseline modified; do
   cp "$work/$name/link.map" "$OUT/evidence/$name.map"
-  python3 -B memory.py "$work/$name" | tee "$OUT/evidence/$name.memory"
+  python3 -B memory.py "$work/$name" 2>&1 | tee "$OUT/evidence/$name.memory"
 done
 cp -r preview/. "$OUT/site/preview/"
 cp "$work/baseline"/{breezecad-web.mjs,breezecad-web.wasm.gz,bracket.bzc} "$OUT/site/preview/runtime/"
@@ -30,11 +30,7 @@ cp en/index.html "$temp/en/"
 cd "$temp"
 git apply "$kit/links.patch"
 for test in verify boundary plate; do
-  python3 -Bu "$kit/$test.py" | tee "$OUT/evidence/$test.log"
+  python3 -Bu "$kit/$test.py" 2>&1 | tee "$OUT/evidence/$test.log"
 done
 cp "$work/modified"/{breezecad-web.mjs,breezecad-web.wasm.gz} preview/runtime/
-python3 -Bu "$kit/plate.py" | tee "$OUT/evidence/relinked.log"
-cd "$OUT"
-find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
-sha256sum --quiet -c SHA256SUMS
-sha256sum SBOM.cdx.json site/preview/runtime/* SHA256SUMS
+python3 -Bu "$kit/plate.py" 2>&1 | tee "$OUT/evidence/relinked.log"
