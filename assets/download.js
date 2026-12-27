@@ -8,7 +8,7 @@
   var ROOT = box.getAttribute('data-root') || '';
 
   var T = EN ? {
-    rec: 'recommended', get: 'Download', mb: 'MB', prev: 'Previous versions', all: 'All releases on GitHub ↗',
+    rec: 'recommended', experimental: 'experimental', get: 'Download', mb: 'MB', prev: 'Previous versions', all: 'All releases on GitHub ↗',
     whatsnew: 'What’s new ↗', close: 'Close', current: 'current', none: 'Nothing for this system in this release.',
     os: {
       windows: ['Windows', '10/11, 64-bit'], macos: ['macOS', '15+, Apple Silicon'],
@@ -28,7 +28,7 @@
       'android.apk': ['APK', 'Install the file; updates install over the old version.']
     }
   } : {
-    rec: 'рекомендуем', get: 'Скачать', mb: 'МБ', prev: 'Предыдущие версии', all: 'Все выпуски на GitHub ↗',
+    rec: 'рекомендуем', experimental: 'экспериментально', get: 'Скачать', mb: 'МБ', prev: 'Предыдущие версии', all: 'Все выпуски на GitHub ↗',
     whatsnew: 'Что нового ↗', close: 'Закрыть', current: 'текущая', none: 'Для этой системы в выпуске ничего нет.',
     os: {
       windows: ['Windows', '10/11, 64-бит'], macos: ['macOS', '15+, Apple Silicon'],
@@ -79,10 +79,15 @@
     if (!rels.length) return;
     var cur = rels[0];
     var downloads = Object.assign({}, cur.variants);
-    if (cur.tag === 'v0.2.6.2-beta' && !downloads.macos) {
-      var mac = rels.find(function (r) { return r.tag === 'v0.2.6.1-beta'; });
-      if (mac) downloads.macos = mac.variants.macos;
+    var macCard = box.querySelector('[data-mac-release]');
+    var macTag = macCard && macCard.dataset.macRelease;
+    var experimentalMac = {};
+    if (macCard) {
+      Array.prototype.forEach.call(macCard.querySelectorAll('[data-mac-format]'), function (a) {
+        experimentalMac[a.dataset.macFormat] = { url: a.href, name: a.pathname.split('/').pop(), size: Number(a.dataset.size) };
+      });
     }
+    if (cur.tag === macTag) downloads.macos = experimentalMac;
     var oses = ORDER.filter(function (o) { return downloads[o]; });
     if (!oses.length) return;
     var pick = guessOS();
@@ -101,7 +106,7 @@
       b.setAttribute('aria-controls', 'dl-panel');
       b.dataset.os = o;
       b.appendChild(el('span', 'dl-tab-n', T.os[o][0]));
-      b.appendChild(el('span', 'dl-tab-s', o === 'macos' && mac ? mac.label + ' · Apple Silicon' : T.os[o][1]));
+      b.appendChild(el('span', 'dl-tab-s', o === 'macos' && cur.tag === macTag ? T.os[o][1] + ' · ' + T.experimental : T.os[o][1]));
       b.addEventListener('click', function () { show(o, true); });
       tabs.appendChild(b);
     });
@@ -120,12 +125,14 @@
       var keys = Object.keys(vars);
       keys.forEach(function (k, i) {
         var f = vars[k], txt = T.v[o + '.' + k] || [k, ''];
-        var c = el('div', 'dl-var' + (i === 0 && keys.length > 1 ? ' rec' : ''));
+        var experimental = o === 'macos' && cur.tag === macTag;
+        var recommended = !experimental && i === 0 && keys.length > 1;
+        var c = el('div', 'dl-var' + (recommended ? ' rec' : ''));
         var head = el('div', 'dl-var-h');
         head.appendChild(el('span', 'dl-var-n', txt[0]));
-        if (i === 0 && keys.length > 1) head.appendChild(el('span', 'dl-badge mono', T.rec));
+        if (recommended) head.appendChild(el('span', 'dl-badge mono', T.rec));
         c.appendChild(head);
-        c.appendChild(el('p', 'dl-var-d', txt[1]));
+        if (!experimental) c.appendChild(el('p', 'dl-var-d', txt[1]));
         c.appendChild(el('span', 'dl-var-f mono', (ext(f.name) ? ext(f.name) + ' · ' : '') + size(f.size)));
         var a = el('a', 'btn ' + (i === 0 ? 'btn-blue' : 'btn-ghost'), T.get);
         a.href = f.url;
@@ -166,10 +173,12 @@
       row.appendChild(h);
       var files = el('div', 'dl-rel-f');
       ORDER.forEach(function (o) {
-        var vs = r.variants[o];
+        var experimental = o === 'macos' && r.tag === macTag;
+        var vs = experimental ? experimentalMac : r.variants[o];
         if (!vs) return;
         Object.keys(vs).forEach(function (k) {
           var a = el('a', 'dl-chip', T.os[o][0] + ' · ' + (T.v[o + '.' + k] || [k])[0]);
+          if (experimental) a.textContent += ' · ' + T.experimental;
           a.href = vs[k].url;
           a.title = vs[k].name + ' · ' + size(vs[k].size);
           files.appendChild(a);
