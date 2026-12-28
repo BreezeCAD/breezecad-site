@@ -1,0 +1,156 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "BreezeCAD browser site and BreezeSkill",
+      "version": "1.3.0-rc2-preflight2",
+      "description": "Preview payload, shared assets and build dependencies. Self-excludes this inventory. No assertion of final linker retention."
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "BreezeCAD Web",
+      "version": "54f4a9c2957f3ed95a1b9068e40adb3ddc09952e",
+      "licenses": [
+        {
+          "expression": "MPL-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "OCCT",
+      "version": "8.0.1",
+      "licenses": [
+        {
+          "expression": "LGPL-2.1-only WITH OCCT-exception-1.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "FreeType",
+      "version": "2.13.3",
+      "licenses": [
+        {
+          "expression": "FTL"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "IBM Plex",
+      "version": "site-74b75f9",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "nlohmann/json",
+      "version": "3.11.3",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "miniz",
+      "version": "vendored-54f4a9c2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "stb_image",
+      "version": "2.30",
+      "licenses": [
+        {
+          "expression": "MIT OR Unlicense"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Monocypher",
+      "version": "4.0.2",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause OR CC0-1.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Emscripten",
+      "version": "4.0.23",
+      "licenses": [
+        {
+          "expression": "MIT OR NCSA"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "musl",
+      "version": "emscripten-4.0.23",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "libc++",
+      "version": "emscripten-4.0.23",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "libc++abi",
+      "version": "emscripten-4.0.23",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "compiler-rt",
+      "version": "emscripten-4.0.23",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "qrcodegen",
+      "version": "vendored-54f4a9c2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "description": "CMake input, may be discarded"
+    }
+  ]
+}

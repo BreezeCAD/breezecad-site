@@ -1,0 +1,64 @@
+name: BreezeSkill P2 · WASM and relink
+on:
+  pull_request:
+    branches: [main]
+    types: [synchronize]
+    paths: ['tests/breezeskill/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: >-
+      github.event.number == 13 &&
+      github.event.before == 'a4e692481936df652768d171f27d92d3c61f1195' &&
+      github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/150-breezeskill-p2-256m'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      JOBS: '4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Get pinned public sources and browser
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          cd tests/breezeskill
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python -m pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+          bash inputs.sh
+      - name: Build, replace TKernel, inspect maps and test both in Chromium
+        env:
+          OUT: ${{ runner.temp }}/acceptance
+        run: |
+          source "$RUNNER_TEMP/sdk/emsdk_env.sh"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          bash tests/breezeskill/run.sh
+      - name: Seal completed build even when the browser check failed
+        id: seal
+        if: ${{ !cancelled() }}
+        env:
+          OUT: ${{ runner.temp }}/acceptance
+          CHECK_STATUS: ${{ job.status }}
+        run: |
+          cd "$OUT"
+          for file in kit/{core,core-256,objects,occt,freetype,emsdk,emscripten}.tar.gz \
+              evidence/{baseline,modified}.map SBOM.cdx.json site/preview/licenses/SBOM.cdx.json; do
+            test -s "$file"
+          done
+          (cd kit && sha256sum --quiet -c SOURCES.sha256)
+          printf '%s %s\n' "$HEAD_SHA" "$CHECK_STATUS" > evidence/check-status.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --quiet -c SHA256SUMS
+          sha256sum SBOM.cdx.json site/preview/runtime/* SHA256SUMS
+      - if: ${{ !cancelled() && steps.seal.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: breezeskill-p2-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/acceptance/
+          retention-days: 14
+          if-no-files-found: error
